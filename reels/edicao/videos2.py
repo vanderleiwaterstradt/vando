@@ -29,7 +29,7 @@ V1 = ('REELS_TROFEUS', [
          subs=[(0.62, 2.34, 'Dia 22 de novembro'), (2.34, 3.65, 'finaliza o primeiro lote,'),
                (3.75, 4.75, 'então não perca tempo'), (4.75, 6.48, 'e se inscreva no link da bio.')],
          cards=[(0.70, 3.70, ('1º LOTE ATÉ 22/11', 'sol'), HL), (4.75, 6.48, ('INSCREVA-SE PELO\n*LINK DA BIO*', 'hl'), HL)]),
-], dict(dur=3.4, items=[
+], dict(dur=10.5, items=[
     (0.05, ('logo', 420)),
     (0.35, ('PREMIAÇÃO ATÉ O *5º LUGAR*', 'hl', 70)),
     (0.55, ('date', 430)),
@@ -38,12 +38,12 @@ V1 = ('REELS_TROFEUS', [
     (1.05, ('1º LOTE ATÉ 22/11', 'sol', 84))]))
 
 V2 = ('REELS_LARGADA', [
-    dict(src='7890', a=0.50, b=7.62, z=(1.0, 1.03), c=FACE, freeze=6.80,
+    dict(src='7890', a=0.50, b=9.00, z=(1.0, 1.03), c=FACE,
          subs=[(0.62, 1.22, 'Você já pensou'), (1.22, 1.80, 'em estar aqui'), (1.80, 3.72, 'no dia 28 de fevereiro de 2027,'),
                (3.85, 5.00, 'sentindo aquela ansiedade'), (5.00, 5.80, 'pra largada?'),
                (6.00, 6.68, 'Esse aqui é o local'), (6.68, 7.62, 'onde vai ser a prova.')],
          cards=[(0.55, 1.80, ('logo', 380), HL), (1.85, 3.80, ('date', 520), HL),
-                (6.00, 7.62, ('SUA PRÓXIMA LARGADA\n*PODE SER AQUI!*', 'hl'), HL)],
+                (6.00, 9.00, ('SUA PRÓXIMA LARGADA\n*PODE SER AQUI!*', 'hl'), HL)],
          broll=[('DdHymJVlgkr_2', 45.0, 3.85, 5.85, 0.5)]),
     dict(src='7891', a=0.45, b=5.85, z=(1.0, 1.03), c=FACE,
          subs=[(0.56, 1.76, 'Aqui vai começar'), (1.76, 2.70, 'o seu desafio,'), (2.75, 3.62, 'tanto a corrida,'),
@@ -60,7 +60,7 @@ V2 = ('REELS_LARGADA', [
          subs=[(5.56, 7.10, 'e fazer a sua inscrição'), (7.10, 8.44, 'garantindo no primeiro lote'),
                (8.44, 9.94, 'até o dia 22 de novembro'), (9.94, 10.85, 'no link da bio.')],
          cards=[(7.15, 9.94, ('1º LOTE ATÉ 22/11', 'sol'), HL), (9.94, 10.85, ('*LINK NA BIO*', 'hl'), HL)]),
-], dict(dur=3.6, items=[
+], dict(dur=10.5, items=[
     (0.05, ('logo', 320)),
     (0.30, ('modal', 0, 470)), (0.42, ('modal', 1, 470)), (0.54, ('modal', 2, 470)),
     (0.66, ('row', 'KIDS', 'CORRIDA', 470)),
@@ -97,7 +97,7 @@ V3 = ('REELS_KIT_PREMIUM', [
          subs=[(0.62, 1.54, 'Escolha o seu kit'), (1.54, 2.90, 'e faça sua inscrição,'), (3.00, 3.80, 'link na bio.'),
                (3.85, 5.15, 'Dia 22 de novembro'), (5.20, 6.30, 'encerra o primeiro lote.')],
          cards=[(0.70, 3.80, ('ESCOLHA SEU KIT E\n*FAÇA SUA INSCRIÇÃO*', 'hl'), HL), (3.90, 6.30, ('1º LOTE ATÉ 22/11', 'sol'), HL)]),
-], dict(dur=3.4, items=[
+], dict(dur=10.5, items=[
     (0.05, ('logo', 420)),
     (0.35, ('KIT PREMIUM', 'sol', 100)),
     (0.55, ('ESCOLHA SEU KIT E\nFAÇA SUA INSCRIÇÃO.', 'hl', 72)),

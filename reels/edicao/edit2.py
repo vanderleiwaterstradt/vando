@@ -251,15 +251,16 @@ def build(name, segs, end):
     env[int(end_t0 * SR):] = 0.55
     kk = int(SR * 0.15); env = np.convolve(env, np.ones(kk) / kk, mode='same')
     env[:int(SR * .6)] *= np.linspace(0, 1, int(SR * .6)); env[-int(SR * .8):] *= np.linspace(1, 0, int(SR * .8))
-    mix = mus * env[:, None] + (v * 0.95 + amb * 0.16)[:, None]
+    dry = np.repeat((v * 0.95 + amb * 0.16)[:, None], 2, axis=1)
+    mix = mus * env[:, None] + dry
     Wh, Po, Im = sfx_whoosh(), sfx_pop(), sfx_impact()
     def put(sig, ts, g):
-        i = max(0, int(ts * SR)); sig = sig[:max(0, len(mix) - i)]; mix[i:i + len(sig)] += sig[:, None] * g
+        i = max(0, int(ts * SR)); sig = sig[:max(0, len(mix) - i)]; mix[i:i + len(sig)] += sig[:, None] * g; dry[i:i + len(sig)] += sig[:, None] * g
     for ts, k in sfx: put(Wh if k == 'whoosh' else Po, ts - 0.08, 0.10 if k == 'whoosh' else 0.15)
     for sg in segs:
         if sg.get('wipe'): put(Wh, sg['o'] - 0.12, 0.12)
     put(sfx_riser(0.9), end_t0 - 0.9, 0.08); put(Im, end_t0, 0.28)
-    mp = f'{S}/out2/{name}_mix.wav'; wave_write(mp, mix)
+    mp = f'{S}/out2/{name}_mix.wav'; wave_write(mp, mix); dp = f'{S}/out2/{name}_dry.wav'; wave_write(dp, dry)
     # ---- video
     outp = f'{S}/out2/{name}.mp4'
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
@@ -289,22 +290,30 @@ def build(name, segs, end):
         got = k + 1
         for _ in range(sg['n'] - got): enc.stdin.write(last.tobytes())
     # ---- end card: verde-mata + official illustration + brasão + official info
-    bgc = np.zeros((H, W, 3), np.uint8); bgc[:] = MATA
+    bg0 = np.zeros((H, W, 3), np.uint8); bg0[:] = MATA
     il = illustration(FOLHA, 0.16); il = cv2.resize(il, (1500, int(il.shape[0] * 1500 / il.shape[1])), interpolation=cv2.INTER_AREA)
-    blit(bgc, il, W / 2, H - il.shape[0] / 2 + 40)
     items = [(dl, make(spec), spec) for dl, spec in end['items']]
     gap = 34; tot = sum(i[1].shape[0] for i in items) + gap * (len(items) - 1)
     y = max(200, (220 + 1560) / 2 - tot / 2); ends = []
     for dl, img, spec in items:
         ends.append(El(dl, 99, img, W / 2, y + img.shape[0] / 2, 'pop' if spec[0] == 'logo' else 'slide')); y += img.shape[0] + gap
+    cta = ends.pop(); cta_t = items[-1][0]
     blur = cv2.GaussianBlur(last, (0, 0), 25)
     for k in range(end_n):
         tl = k / FPS; a = min(1, tl / 0.3)
+        bgc = bg0.copy(); blit(bgc, il, W / 2 + 60 - 120 * tl / end['dur'], H - il.shape[0] / 2 + 40)
         fr = cv2.addWeighted(blur, 1 - a, bgc, a, 0)
         for e in ends: e.draw(fr, tl)
+        if tl < cta_t + 0.22: cta.draw(fr, tl)
+        else:
+            ph = tl - cta_t - 0.22; sc = 1 + 0.045 * (0.5 - 0.5 * math.cos(2 * math.pi * ph / 1.2)) if ph > 0.8 else 1.0
+            blit(fr, cta.img, cta.cx, cta.cy, 1.0, sc)
         fr = wipe(fr, k)
         enc.stdin.write(fr.tobytes())
     enc.stdin.close(); enc.wait()
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', outp, '-i', dp, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+                    '-af', 'loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k',
+                    '-movflags', '+faststart', '-shortest', f'{S}/out2/{name}_SEM_TRILHA.mp4'], check=True)
     def ts(x): return '%02d:%02d:%02d,%03d' % (x // 3600, x % 3600 // 60, int(x % 60), int(round((x % 1) * 1000)) % 1000)
     with open(f'{S}/out2/{name}.srt', 'w') as fh:
         for i, (a, b, txt) in enumerate(srt, 1): fh.write(f'{i}\n{ts(a)} --> {ts(b)}\n{txt}\n\n')
