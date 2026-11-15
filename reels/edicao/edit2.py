@@ -1,5 +1,9 @@
 """Reels Desafio Caminhos do Warnow 2027 — v2 (manual de marca)."""
 import os, subprocess, math
+import edit
+edit.TONEMAP = ("zscale=t=linear:npl=140,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
+                "zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=contrast=1.12:brightness=0.025:saturation=1.08,"
+                "vibrance=intensity=0.18,colorbalance=rm=0.02:bm=-0.02")
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from edit import (S, SRC, W, H, FPS, SR, decode, zoomed, blit, El, ease_io, ease_out_back,

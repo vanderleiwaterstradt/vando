@@ -47,26 +47,22 @@ e reconhecer todo seu esforço.
 Dia 28 de fevereiro de 2027,
 
 13
-00:00:20,920 --> 00:00:21,800
-a gente espera aqui,
+00:00:20,920 --> 00:00:21,820
+a gente espera aqui.
 
 14
-00:00:21,820 --> 00:00:22,870
-no Caminhos do Warnow.
-
-15
-00:00:22,937 --> 00:00:24,657
+00:00:21,903 --> 00:00:23,623
 Dia 22 de novembro
 
-16
-00:00:24,657 --> 00:00:25,967
+15
+00:00:23,623 --> 00:00:24,933
 finaliza o primeiro lote,
 
-17
-00:00:26,067 --> 00:00:27,067
+16
+00:00:25,033 --> 00:00:26,033
 então não perca tempo
 
-18
-00:00:27,067 --> 00:00:28,797
+17
+00:00:26,033 --> 00:00:27,763
 e se inscreva no link da bio.
 
