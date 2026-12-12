@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dia da Bíblia — 13 de dezembro</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* ---------- Paleta ---------- */
+  :root{
+    --navy-deep:#0b1424;
+    --navy:#14223a;
+    --graphite:#07090d;
+    --gold:#b8955a;          /* dourado envelhecido */
+    --gold-soft:#c9ad7b;
+    --cream:#f2ead9;         /* branco quente */
+    --beige:#d9ccb2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#000}
+  #art{
+    position:relative;width:1080px;height:1350px;overflow:hidden;
+    background:var(--graphite);
+    -webkit-font-smoothing:antialiased;
+  }
+  #scene{position:absolute;inset:0}
+
+  /* ---------- Tipografia ---------- */
+  .copy{position:absolute;left:104px;right:104px;top:112px;color:var(--cream)}
+
+  .date{
+    font-family:'Montserrat',sans-serif;font-weight:500;
+    font-size:19px;letter-spacing:.36em;color:var(--gold-soft);
+    display:flex;align-items:center;gap:22px;
+  }
+  .date::after{content:"";width:56px;height:1px;background:var(--gold);opacity:.75}
+  .title{
+    margin-top:18px;
+    font-family:'Montserrat',sans-serif;font-weight:600;
+    font-size:30px;letter-spacing:.40em;color:var(--cream);
+  }
+
+  .verse{
+    position:relative;margin-top:96px;
+    font-family:'Cormorant Garamond',serif;font-weight:500;
+    font-size:80px;line-height:1.06;letter-spacing:-.005em;
+    color:var(--cream);
+    font-feature-settings:"liga" 1,"kern" 1;
+  }
+  .verse .q{                       /* aspas penduradas */
+    position:absolute;left:-.42em;top:0;color:var(--gold);
+  }
+  .verse .q-end{color:var(--gold)}
+  .verse em{font-style:italic;font-weight:400;color:#fbf4e6}
+
+  .ref{
+    margin-top:44px;display:flex;align-items:center;gap:20px;
+    font-family:'Montserrat',sans-serif;font-weight:500;
+    font-size:20px;letter-spacing:.30em;color:var(--gold-soft);
+  }
+  .ref::before{content:"";width:56px;height:1px;background:var(--gold);opacity:.75}
+</style>
+</head>
+<body>
+<div id="art">
+  <svg id="scene" width="1080" height="1350" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div class="copy">
+    <div class="date">13 DE DEZEMBRO</div>
+    <div class="title">DIA DA BÍBLIA</div>
+
+    <p class="verse"><span class="q">“</span>Lâmpada para<br>os meus pés<br>é a tua palavra<br>e <em>luz</em>, para o<br>meu caminho.<span class="q-end">”</span></p>
+
+    <div class="ref">SALMOS 119:105</div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Cena: Bíblia aberta vista de cima, sobre mesa escura,
+   cortada por uma faixa de luz natural de janela que sobe
+   pelo quadro — o "caminho iluminado".
+   Tudo vetorial e paramétrico (editável abaixo).
+   ========================================================= */
+const P = {
+  bookX: 548, bookY: 948, bookRot: -3.2, bookScale: 1.12, // posição/rotação/escala do livro
+  pageW: 470, pageH: 760,
+  light: [[470,1350],[1020,1350],[1048,-40],[938,-40]], // faixa de luz da janela (polígono) — o "caminho"
+  mullion: [[722,1350],[760,1350],[990,-40],[982,-40]],  // sombra do caixilho da janela
+  seed: 11
+};
+
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('scene');
+let s = P.seed; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
+const el = (tag, attrs={}, parent=svg) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  parent.appendChild(n); return n;
+};
+
+/* ---------- defs ---------- */
+const defs = el('defs');
+defs.innerHTML = `
+  <radialGradient id="bg" cx="70%" cy="62%" r="85%">
+    <stop offset="0" stop-color="#18294a"/>
+    <stop offset=".45" stop-color="#0d1729"/>
+    <stop offset="1" stop-color="#05070b"/>
+  </radialGradient>
+
+  <!-- textura da mesa: madeira escura muito sutil -->
+  <filter id="wood" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.09" numOctaves="3" seed="4"/>
+    <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .62  0 0 0 0 .78  0 0 0 .9 -.32"/>
+  </filter>
+
+  <!-- couro da capa -->
+  <filter id="leather" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .5  0 0 0 0 .55  0 0 0 0 .65  0 0 0 .5 -.12" result="g"/>
+    <feComposite in="g" in2="SourceGraphic" operator="in"/>
+  </filter>
+
+  <!-- fibra do papel -->
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .35 -.1" result="g"/>
+    <feComposite in="g" in2="SourceGraphic" operator="in"/>
+  </filter>
+
+  <!-- profundidade de campo leve no texto impresso -->
+  <filter id="dof"><feGaussianBlur stdDeviation=".85"/></filter>
+
+  <!-- luz da janela: borda suave -->
+  <filter id="shadowS" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="mull" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="edge" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>
+  <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="90"/></filter>
+
+  <!-- granulação fotográfica -->
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="21" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0"/>
+  </filter>
+
+  <!-- curvatura das páginas (sombra da lombada → realce → borda) -->
+  <linearGradient id="pgL" x1="0" x2="1">
+    <stop offset="0"   stop-color="#cdbf9f"/>
+    <stop offset=".18" stop-color="#e9dfc8"/>
+    <stop offset=".62" stop-color="#efe6d1"/>
+    <stop offset=".86" stop-color="#d9cbad"/>
+    <stop offset=".95" stop-color="#9c8c6c"/>
+    <stop offset="1"   stop-color="#3d3426"/>
+  </linearGradient>
+  <linearGradient id="pgR" x1="1" x2="0">
+    <stop offset="0"   stop-color="#cdbf9f"/>
+    <stop offset=".18" stop-color="#e9dfc8"/>
+    <stop offset=".62" stop-color="#efe6d1"/>
+    <stop offset=".86" stop-color="#d9cbad"/>
+    <stop offset=".95" stop-color="#9c8c6c"/>
+    <stop offset="1"   stop-color="#3d3426"/>
+  </linearGradient>
+  <linearGradient id="topShade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity=".28"/>
+    <stop offset=".12" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5a4321"/>
+    <stop offset=".3" stop-color="#9c7b45"/>
+    <stop offset=".55" stop-color="#b8955a"/>
+    <stop offset="1" stop-color="#8a6b3a"/>
+  </linearGradient>
+  <linearGradient id="fadeUp" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#fff"/>
+    <stop offset=".45" stop-color="#fff" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="vigTop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#05070b" stop-opacity=".85"/>
+    <stop offset=".55" stop-color="#05070b" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="vig" cx="55%" cy="55%" r="75%">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".7"/>
+  </radialGradient>
+`;
+
+/* ---------- fundo / mesa ---------- */
+el('rect', {width:1080, height:1350, fill:'url(#bg)'});
+el('rect', {width:1080, height:1350, filter:'url(#wood)', opacity:.055});
+
+/* ---------- livro (construído uma vez, usado 2x: sombra e luz) ---------- */
+function buildBook(id){
+  const g = el('g', {id}, defs);
+  const W = P.pageW, H = P.pageH;
+
+  // sombra de contato sobre a mesa
+  el('rect', {x:-W-60, y:-10, width:2*W+120, height:H+80, rx:40, fill:'#000', opacity:.55, filter:'url(#soft)'}, g);
+
+  // capa em couro azul-marinho
+  el('rect', {x:-W-34, y:-30, width:2*W+68, height:H+60, rx:16, fill:'#111a2b'}, g);
+  el('rect', {x:-W-34, y:-30, width:2*W+68, height:H+60, rx:16, fill:'#111a2b', filter:'url(#leather)', opacity:.9}, g);
+  // filete dourado gravado na capa (detalhe discreto)
+  el('rect', {x:-W-24, y:-21, width:2*W+48, height:H+42, rx:10, fill:'none', stroke:'#8a6f43', 'stroke-width':1, opacity:.45}, g);
+
+  // bloco de páginas (espessura nas bordas externas)
+  for (let i = 7; i >= 1; i--) {
+    const o = i * 2.4, sh = 1 - i*0.035;
+    const c = `rgb(${Math.round(222*sh)},${Math.round(208*sh)},${Math.round(178*sh)})`;
+    el('path', {d:pagePath(-1, o), fill:c}, g);
+    el('path', {d:pagePath( 1, o), fill:c}, g);
+  }
+
+  // páginas superiores
+  el('path', {d:pagePath(-1,0), fill:'url(#pgL)'}, g);
+  el('path', {d:pagePath( 1,0), fill:'url(#pgR)'}, g);
+  el('path', {d:pagePath(-1,0), fill:'#fff', filter:'url(#paper)'}, g);
+  el('path', {d:pagePath( 1,0), fill:'#fff', filter:'url(#paper)'}, g);
+  el('path', {d:pagePath(-1,0), fill:'url(#topShade)'}, g);
+  el('path', {d:pagePath( 1,0), fill:'url(#topShade)'}, g);
+
+  // texto impresso (abstrato, fora de foco — duas colunas por página)
+  const txt = el('g', {fill:'#3a3226', opacity:.42, filter:'url(#dof)'}, g);
+  [-1, 1].forEach(side => {
+    const inner = 46, outer = 52, colGap = 26;
+    const x0 = side < 0 ? -W + outer : inner;
+    const usable = W - inner - outer;
+    const colW = (usable - colGap) / 2;
+    for (let c = 0; c < 2; c++) {
+      const cx = x0 + c * (colW + colGap);
+      let y = 92;
+      while (y < H - 10) {
+        // pausa de versículo/parágrafo ocasional
+        if (rnd() < .05) { y += 8; continue; }
+        let x = cx + (rnd() < .12 ? 14 : 0);
+        const lineEnd = cx + colW - (rnd() < .1 ? colW*0.45 : 0);
+        while (x < lineEnd - 8) {
+          const w = Math.min(5 + rnd()*20, lineEnd - x);
+          el('rect', {x:x.toFixed(1), y:y.toFixed(1), width:w.toFixed(1), height:2.6, rx:.8}, txt);
+          x += w + 3.6;
+        }
+        y += 7.6;
+      }
+      // fio separador de colunas
+      if (c === 0) el('rect', {x:(cx + colW + colGap/2 - .4).toFixed(1), y:92, width:.8, height:H-100, opacity:.5}, txt);
+    }
+    // cabeçalho corrido (barra abstrata) e fio
+    el('rect', {x: side<0 ? -W+outer : inner, y:58, width:usable, height:.9, opacity:.6}, txt);
+  });
+
+  // sombra da lombada
+  el('rect', {x:-16, y:-4, width:32, height:H+6, fill:'#000', opacity:.35, filter:'url(#dof)'}, g);
+  el('rect', {x:-1.2, y:8, width:2.4, height:H, fill:'#000', opacity:.5}, g);
+
+  // fita marcadora (dourado envelhecido) caindo da lombada sobre a página direita
+  const rib = el('g', {}, g);
+  const rp = 'M 6 14 C 22 150, 70 260, 66 420 C 63 560, 96 680, 120 800 L 133 798 C 109 680, 76 560, 79 420 C 83 260, 35 150, 19 14 Z';
+  el('path', {d:rp, fill:'#000', opacity:.45, filter:'url(#shadowS)', transform:'translate(4,5)'}, rib);
+  el('path', {d:rp, fill:'url(#ribbon)'}, rib);
+  return g;
+}
+function pagePath(side, o){
+  const W = P.pageW, H = P.pageH, sx = side;
+  // canto externo levemente acima; borda superior afunda na lombada
+  const ox = sx*(W + o), oy = -o*0.5;
+  return `M ${sx*4} ${26} C ${sx*70} ${-2-o*.3}, ${sx*260} ${-6-o*.4}, ${ox} ${oy}
+          L ${ox} ${H+o} L ${sx*4} ${H+o} Z`;
+}
+buildBook('book');
+
+const T = `translate(${P.bookX},${P.bookY}) rotate(${P.bookRot}) scale(${P.bookScale})`;
+
+// 1) livro na penumbra
+el('use', {href:'#book', transform:T});
+el('use', {href:'#book', transform:T, style:'mix-blend-mode:multiply', opacity:0}); // placeholder p/ ajustes
+el('rect', {width:1080, height:1350, fill:'#1a2338', opacity:.55, 'clip-path':'url(#bookClip)', style:'mix-blend-mode:multiply'});
+el('rect', {width:1080, height:1350, fill:'#0b1426', opacity:.22, 'clip-path':'url(#bookClip)'});
+
+// clip do livro (área ocupada) para escurecer só o livro
+const clip = el('clipPath', {id:'bookClip'}, defs);
+el('rect', {x:-P.pageW-34, y:-30, width:2*P.pageW+68, height:P.pageH+60, rx:16, transform:T}, clip);
+
+// 2) luz de janela — máscara com borda suave
+const lightPts = P.light.map(p=>p.join(',')).join(' ');
+const m = el('mask', {id:'lightMask', maskUnits:'userSpaceOnUse', x:0, y:0, width:1080, height:1350}, defs);
+el('polygon', {points:lightPts, fill:'url(#fadeUp)', filter:'url(#edge)'}, m);
+el('polygon', {points:P.mullion.map(p=>p.join(',')).join(' '), fill:'#000', opacity:.7, filter:'url(#mull)'}, m);
+
+// luz quente sobre a mesa (fraca) e sobre o livro (forte)
+el('polygon', {points:lightPts, fill:'#b98c52', opacity:.14, filter:'url(#softer)', style:'mix-blend-mode:screen'});
+el('rect', {width:1080, height:1350, fill:'#e3bd85', opacity:.16, mask:'url(#lightMask)', style:'mix-blend-mode:screen'});
+const lit = el('g', {mask:'url(#lightMask)'});
+el('use', {href:'#book', transform:T}, lit);
+el('rect', {width:1080, height:1350, fill:'#ffcf8a', opacity:.10, 'clip-path':'url(#bookClip)', style:'mix-blend-mode:soft-light'}, lit);
+
+/* ---------- acabamento ---------- */
+el('rect', {width:1080, height:1350, fill:'url(#vigTop)'});
+el('rect', {width:1080, height:1350, fill:'url(#vig)'});
+el('rect', {width:1080, height:1350, filter:'url(#grain)', opacity:.07, style:'mix-blend-mode:overlay'});
+</script>
+</body>
+</html>
